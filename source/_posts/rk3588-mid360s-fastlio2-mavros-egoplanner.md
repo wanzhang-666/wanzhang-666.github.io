@@ -189,6 +189,9 @@ preprocess:
 mapping:
     extrinsic_est_en: true       # 在线估计 IMU-LiDAR 外参
     extrinsic_T: [ -0.011, -0.02329, 0.04412 ]
+    extrinsic_R: [ 0.911403, 0.009336, 0.411408,
+                   0.000000, 0.999743, -0.022687,
+                  -0.411514, 0.020677, 0.911169 ]
 publish:
     scan_publish_en: true
     dense_publish_en: true
@@ -200,6 +203,8 @@ pcd_save:
 注意这里 `lidar_type: 4`，而 FAST-LIVO2 的 `avia.yaml` 里是 `lidar_type: 1`——一个吃标准点云、一个吃 Livox 原生点云，**参数不能互相抄**。
 
 外参 `extrinsic_T / extrinsic_R` 和时间偏移 `time_offset_lidar_to_imu` 理论上应由 LI-Init 之类的算法离线标定，再填回 YAML。没标准时先填 0，能跑起来，但精度会差一截。
+
+其中 `extrinsic_R` 是 IMU→LiDAR 的 3×3 旋转矩阵（按行展开），由雷达的安装姿态决定。**在雷达位置与角度固定好后，可以根据倾斜角度修改这个转换矩阵**：比如雷达被俯仰/侧倾安装时，就按实际倾角更新矩阵里的对应元素，让点云和 IMU 坐标系对齐；改完记得重新跑一遍建图，看轨迹和地图有没有贴合。如果装好后不再动它，这个矩阵就是一组固定值，写进 YAML 长期复用即可。
 
 验收：
 
